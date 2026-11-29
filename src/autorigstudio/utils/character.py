@@ -1,4 +1,5 @@
-﻿import bpy
+﻿
+import bpy
 from mathutils import Vector
 
 
@@ -24,11 +25,16 @@ def create_character(context, meshes):
     root.empty_display_type = "PLAIN_AXES"
     root.empty_display_size = 0.25
     root.location = bottom_center
+    root["autorigstudio_character"] = True
 
     for obj in meshes:
         world_matrix = obj.matrix_world.copy()
         obj.parent = root
         obj.matrix_world = world_matrix
+
+    # Place l'origine du personnage au centre du monde.
+    # Les meshes suivent la racine sans perdre leur disposition relative.
+    root.location = (0, 0, 0)
 
     bpy.ops.object.select_all(action="DESELECT")
     root.select_set(True)
