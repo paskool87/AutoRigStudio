@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+
+id = "autorigstudio"
+version = "0.1.0"
+name = "AutoRig Studio"
+tagline = "Character rigging and preparation tools"
+maintainer = "Paskool87"
+type = "add-on"
+
+tags = ["Rigging", "Animation"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
