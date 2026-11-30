@@ -1,6 +1,11 @@
 ﻿
 import bpy
 
+from ..utils.character import (
+    get_character_root,
+    get_character_height,
+)
+
 from ..operators.placement import AUTORIGSTUDIO_OT_PreparePlacement
 from ..operators.debug_geometry import (
     AUTORIGSTUDIO_OT_DebugGeometry,
@@ -26,6 +31,34 @@ class AUTORIGSTUDIO_PT_Main(bpy.types.Panel):
             text="Créer le personnage",
             icon="ARMATURE_DATA"
         )
+
+        root = get_character_root(context.active_object)
+
+        dimensions = layout.box()
+        dimensions.label(
+            text="Dimensions du personnage",
+            icon="DRIVER_DISTANCE"
+        )
+
+        if root:
+            height = get_character_height(root, context)
+
+            if height is not None:
+                dimensions.label(
+                    text=f"Hauteur : {height:.2f} m",
+                    icon="FULLSCREEN_ENTER"
+                )
+                dimensions.label(
+                    text="Redimensionnement : touche S",
+                    icon="INFO"
+                )
+            else:
+                dimensions.label(text="Aucun mesh détecté.")
+        else:
+            dimensions.label(
+                text="Crée ou sélectionne un personnage.",
+                icon="INFO"
+            )
 
         layout.separator()
         layout.label(text="Placement anatomique")

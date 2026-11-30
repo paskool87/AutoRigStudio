@@ -558,37 +558,50 @@ class AUTORIGSTUDIO_OT_PreparePlacement(bpy.types.Operator):
     def finish(self, keep_markers=False):
         global _ACTIVE_PLACEMENT
 
-        if self.timer is not None:
+        # Suppression du timer.
+        if getattr(self, "timer", None) is not None:
             try:
                 self.timer_owner.event_timer_remove(self.timer)
-            except Exception:
+            except (ReferenceError, RuntimeError):
                 pass
             self.timer = None
 
-        if not keep_markers:
-            if self._draw_handle:
+        # Suppression systématique du draw handler.
+        if getattr(self, "_draw_handle", None) is not None:
+            try:
                 bpy.types.SpaceView3D.draw_handler_remove(
                     self._draw_handle,
                     "WINDOW"
                 )
-                self._draw_handle = None
+            except (ReferenceError, RuntimeError, ValueError):
+                pass
 
-            if getattr(self, "custom_font", False):
-                try:
-                    blf.unload(self.font_id)
-                except Exception:
-                    pass
+            self._draw_handle = None
 
-            if _ACTIVE_PLACEMENT is self:
-                _ACTIVE_PLACEMENT = None
+        # Libération de la police personnalisée.
+        if getattr(self, "custom_font", False):
+            try:
+                blf.unload(self.font_id)
+            except Exception:
+                pass
 
-        if hasattr(self, "area"):
-            self.area.spaces.active.show_region_ui = True
-            self.area.tag_redraw()
+            self.custom_font = False
+
+        # Suppression de la référence vers l'opérateur.
+        if _ACTIVE_PLACEMENT is self:
+            _ACTIVE_PLACEMENT = None
+
+        # Restauration du panneau latéral.
+        try:
+            if hasattr(self, "area") and self.area:
+                self.area.spaces.active.show_region_ui = True
+                self.area.tag_redraw()
+        except (ReferenceError, RuntimeError):
+            pass
 
 
 def remove_saved_markers():
-    """Supprime les anneaux après le futur traitement interne."""
+    """Supprime proprement un éventuel affichage temporaire."""
     global _ACTIVE_PLACEMENT
 
     placement = _ACTIVE_PLACEMENT
@@ -596,27 +609,10 @@ def remove_saved_markers():
     if placement is None:
         return
 
-    if placement._draw_handle:
-        try:
-            bpy.types.SpaceView3D.draw_handler_remove(
-                placement._draw_handle,
-                "WINDOW"
-            )
-        except Exception:
-            pass
-
-        placement._draw_handle = None
-
-    if getattr(placement, "custom_font", False):
-        try:
-            blf.unload(placement.font_id)
-        except Exception:
-            pass
-
-    if hasattr(placement, "area"):
-        placement.area.tag_redraw()
-
-    _ACTIVE_PLACEMENT = None
+    try:
+        placement.finish()
+    except (ReferenceError, RuntimeError):
+        _ACTIVE_PLACEMENT = None
 
 
 def register():
@@ -628,5 +624,5 @@ def unregister():
 
     try:
         bpy.utils.unregister_class(AUTORIGSTUDIO_OT_PreparePlacement)
-    except RuntimeError:
+    except (RuntimeError, ReferenceError):
         pass

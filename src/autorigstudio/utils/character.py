@@ -32,8 +32,6 @@ def create_character(context, meshes):
         obj.parent = root
         obj.matrix_world = world_matrix
 
-    # Place l'origine du personnage au centre du monde.
-    # Les meshes suivent la racine sans perdre leur disposition relative.
     root.location = (0, 0, 0)
 
     bpy.ops.object.select_all(action="DESELECT")
@@ -41,3 +39,41 @@ def create_character(context, meshes):
     context.view_layer.objects.active = root
 
     return root
+
+
+def get_character_root(obj):
+    """Retrouve la racine AutoRig du personnage."""
+    current = obj
+
+    while current:
+        if current.get("autorigstudio_character"):
+            return current
+        current = current.parent
+
+    return None
+
+
+def get_character_height(root, context):
+    """Calcule la hauteur réelle du personnage en mètres."""
+    if not root:
+        return None
+
+    depsgraph = context.evaluated_depsgraph_get()
+    world_z = []
+
+    for obj in root.children_recursive:
+        if obj.type != "MESH":
+            continue
+
+        evaluated_obj = obj.evaluated_get(depsgraph)
+
+        for corner in evaluated_obj.bound_box:
+            world_corner = evaluated_obj.matrix_world @ Vector(corner)
+            world_z.append(world_corner.z)
+
+    if not world_z:
+        return None
+
+    height = max(world_z) - min(world_z)
+
+    return height * context.scene.unit_settings.scale_length
