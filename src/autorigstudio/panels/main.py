@@ -2,6 +2,12 @@
 import bpy
 
 from ..operators.placement import AUTORIGSTUDIO_OT_PreparePlacement
+from ..operators.debug_geometry import (
+    AUTORIGSTUDIO_OT_DebugGeometry,
+    AUTORIGSTUDIO_OT_ClearDebugGeometry,
+)
+from ..operators.skeleton import AUTORIGSTUDIO_OT_GenerateSkeleton
+from ..operators.weighting import AUTORIGSTUDIO_OT_ApplyWeights
 
 
 class AUTORIGSTUDIO_PT_Main(bpy.types.Panel):
@@ -37,6 +43,53 @@ class AUTORIGSTUDIO_PT_Main(bpy.types.Panel):
                 text="Sélectionne AutoRig_Character",
                 icon="INFO"
             )
+
+        layout.separator()
+        layout.label(text="Contrôle géométrique (temporaire)")
+
+        row = layout.row()
+        row.enabled = AUTORIGSTUDIO_OT_DebugGeometry.poll(context)
+        row.operator(
+            "autorigstudio.debug_geometry",
+            text="Tester les coordonnées",
+            icon="MESH_DATA"
+        )
+
+        row = layout.row()
+        row.enabled = AUTORIGSTUDIO_OT_ClearDebugGeometry.poll(context)
+        row.operator(
+            "autorigstudio.clear_debug_geometry",
+            text="Effacer les résultats",
+            icon="TRASH"
+        )
+
+        if not AUTORIGSTUDIO_OT_DebugGeometry.poll(context):
+            layout.label(
+                text="Enregistre d'abord les repères",
+                icon="INFO"
+            )
+
+        layout.separator()
+        layout.label(text="Construction du squelette")
+
+        row = layout.row()
+        row.enabled = AUTORIGSTUDIO_OT_GenerateSkeleton.poll(context)
+        row.operator(
+            "autorigstudio.generate_skeleton",
+            text="Générer le squelette",
+            icon="ARMATURE_DATA"
+        )
+
+        layout.separator()
+        layout.label(text="Liaison du personnage")
+
+        row = layout.row()
+        row.enabled = AUTORIGSTUDIO_OT_ApplyWeights.poll(context)
+        row.operator(
+            "autorigstudio.apply_weights",
+            text="Appliquer les transformations et les poids",
+            icon="MOD_ARMATURE"
+        )
 
 
 def register():
